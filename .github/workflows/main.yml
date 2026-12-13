@@ -1,0 +1,36 @@
+name: One-Click Video Download
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "YouTube or Instagram video URL"
+        required: true
+        type: string
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and ffmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip -r requirements.txt
+
+      - name: Download video
+        run: python downloader.py "${{ inputs.video_url }}"
+
+      - name: Upload downloaded video as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: downloaded-video
+          path: downloads/*
+          
